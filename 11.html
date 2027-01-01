@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-sp-mode="scroll" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>随身导航</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5.2.5/600.css">
+<style>
+:root{
+  --accent:#3b5bdb;
+  --accent-soft:rgba(59,91,219,0.10);
+  --bg:#f5f7fb;
+  --bg-ambient:radial-gradient(900px 460px at 8% -10%, rgba(59,91,219,0.10), transparent 70%),
+               radial-gradient(700px 420px at 96% 4%, rgba(14,165,164,0.08), transparent 70%);
+  --panel:#ffffff;
+  --panel-hover:#fbfcff;
+  --text:#111827;
+  --text-secondary:rgba(17,24,39,0.62);
+  --text-caption:rgba(17,24,39,0.42);
+  --border:rgba(17,24,39,0.08);
+  --border-strong:rgba(17,24,39,0.14);
+  --shadow:0 4px 18px rgba(17,24,39,0.05), 0 1px 3px rgba(17,24,39,0.03);
+  --shadow-hover:0 10px 28px rgba(17,24,39,0.09), 0 2px 6px rgba(17,24,39,0.04);
+  --input-bg:rgba(17,24,39,0.04);
+  --radius:18px;
+}
+html[data-theme="dark"]{
+  --accent:#7c95ff;
+  --accent-soft:rgba(124,149,255,0.14);
+  --bg:#0e1117;
+  --bg-ambient:radial-gradient(900px 460px at 8% -10%, rgba(124,149,255,0.12), transparent 70%),
+               radial-gradient(700px 420px at 96% 4%, rgba(14,165,164,0.10), transparent 70%);
+  --panel:#171c26;
+  --panel-hover:#1c2230;
+  --text:#f3f5fa;
+  --text-secondary:rgba(243,245,250,0.66);
+  --text-caption:rgba(243,245,250,0.42);
+  --border:rgba(255,255,255,0.09);
+  --border-strong:rgba(255,255,255,0.16);
+  --shadow:0 4px 20px rgba(0,0,0,0.28);
+  --shadow-hover:0 10px 30px rgba(0,0,0,0.38);
+  --input-bg:rgba(255,255,255,0.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:var(--bg-ambient);
+  pointer-events:none;
+  z-index:0;
+}
+img{max-width:100%;height:auto}
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:720px;
+  margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px);
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:32px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  color:inherit;
+}
+.brand-mark{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#3b5bdb,#0ea5a5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  box-shadow:0 4px 12px rgba(59,91,219,0.22);
+  flex:none;
+}
+.brand-title{
+  font-family:"Outfit",-apple-system,"PingFang SC",sans-serif;
+  font-size:clamp(24px,6vw,30px);
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:-0.02em;
+  margin:0;
+}
+.brand-sub{
+  font-size:12px;
+  color:var(--text-caption);
+  margin:2px 0 0;
+  letter-spacing:0.02em;
+}
+.icon-btn{
+  width:44px;
+  height:44px;
+  flex:none;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text-secondary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:transform .2s cubic-bezier(.2,0,0,1),border-color .2s,color .2s;
+}
+.icon-btn:hover{border-color:var(--border-strong);color:var(--text)}
+.icon-btn:active{transform:scale(.94)}
+.searchbox{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 6px 6px 16px;
+  border-radius:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  margin-bottom:40px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.searchbox:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.searchbox svg{flex:none;color:var(--text-caption)}
+.searchbox input{
+  flex:1;
+  min-width:0;
+  height:40px;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:15px;
+  font-family:inherit;
+}
+.searchbox input::placeholder{color:var(--text-caption)}
+.search-btn{
+  min-width:68px;
+  min-height:40px;
+  padding:0 16px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:#fff;
+  font-size:14px;
+  font-weight:600;
+  font-family:inherit;
+  cursor:pointer;
+  transition:opacity .2s,transform .2s;
+}
+.search-btn:hover{opacity:.9}
+.search-btn:active{transform:scale(.96)}
+.section-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  margin:0 4px 16px;
+}
+.section-title{
+  font-family:"Outfit",-apple-system,"PingFang SC",sans-serif;
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:-0.015em;
+  margin:0;
+}
+.section-count{
+  font-family:"Outfit",sans-serif;
+  font-size:12px;
+  color:var(--text-caption);
+  letter-spacing:0.04em;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr;gap:12px}
+  .wrap{padding-left:16px;padding-right:16px}
+}
+.site{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-height:82px;
+  padding:16px;
+  border-radius:var(--radius);
+  background:var(--panel);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  text-decoration:none;
+  color:inherit;
+  transition:transform .22s cubic-bezier(.2,0,0,1),box-shadow .22s,border-color .22s,background .22s;
+}
+.site:hover{
+  transform:translateY(-2px);
+  background:var(--panel-hover);
+  border-color:var(--border-strong);
+  box-shadow:var(--shadow-hover);
+}
+.site:active{transform:scale(.985)}
+.site-icon{
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.site-icon svg{width:30px;height:30px;display:block}
+.icon-google{background:#ffffff;border:1px solid rgba(17,24,39,0.08)}
+.icon-youku{background:linear-gradient(145deg,#29a4ff,#0b6ef3)}
+.icon-netease{background:linear-gradient(145deg,#ff4d5a,#d8102d)}
+.icon-ip138{background:linear-gradient(145deg,#22c7b8,#0a8f96)}
+.site-main{flex:1;min-width:0}
+.site-name{
+  font-size:17px;
+  font-weight:600;
+  line-height:1.3;
+  letter-spacing:-0.01em;
+  margin:0;
+}
+.site-desc{
+  font-size:12px;
+  color:var(--text-caption);
+  line-height:1.4;
+  margin:3px 0 0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.site-arrow{
+  flex:none;
+  color:var(--text-caption);
+  transition:transform .2s,color .2s;
+}
+.site:hover .site-arrow{transform:translateX(2px);color:var(--accent)}
+.footer{
+  margin-top:40px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:12px;
+  color:var(--text-caption);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">随身导航</h1>
+        <p class="brand-sub">MY SHORTCUTS</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+      <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path id="themePath" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <div class="searchbox" role="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.5-3.5"></path>
+    </svg>
+    <input id="query" type="search" inputmode="search" enterkeyhint="go" placeholder="输入关键词，用 Google 搜索" aria-label="Google 搜索关键词" autocomplete="off">
+    <button class="search-btn" id="searchBtn" type="button">搜索</button>
+  </div>
+
+  <div class="section-head">
+    <h2 class="section-title">常用站点</h2>
+    <span class="section-count" id="siteCount">04 LINKS</span>
+  </div>
+
+  <!-- 网址集中在这里，想加站点复制一个 <a class="site"> 卡片即可 -->
+  <nav class="grid" aria-label="常用网址">
+    <a class="site" href="https://www.google.com" target="_blank" rel="noopener noreferrer">
+      <div class="site-icon icon-google" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+        </svg>
+      </div>
+      <div class="site-main">
+        <p class="site-name">Google</p>
+        <p class="site-desc">google.com · 搜索</p>
+      </div>
+      <svg class="site-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+
+    <a class="site" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+      <div class="site-icon icon-youku" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9.5 6.8a1 1 0 0 1 1.5-.86l7.2 4.7a1 1 0 0 1 0 1.68l-7.2 4.7a1 1 0 0 1-1.5-.86V6.8z" fill="#fff"></path>
+          <path d="M4 8.5v7" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="site-main">
+        <p class="site-name">油管</p>
+        <p class="site-desc">YouTube.com · 视频</p>
+      </div>
+      <svg class="site-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+
+    <a class="site" href="https://zh.wikipedia.org/" target="_blank" rel="noopener noreferrer">
+      <div class="site-icon icon-netease" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5"></circle>
+          <path d="M15.6 8.2v6.4a2.2 2.2 0 1 1-1.6-2.1V9.8l-3.6.9v4.9a2.2 2.2 0 1 1-1.6-2.1V9.1l6.8-1.7z" fill="#fff" stroke="none"></path>
+        </svg>
+      </div>
+      <div class="site-main">
+        <p class="site-name">维基百科</p>
+        <p class="site-desc">zh.wikipedia.org · 百科</p>
+      </div>
+      <svg class="site-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+
+    <a class="site" href="https://2026.ip138.com" target="_blank" rel="noopener noreferrer">
+      <div class="site-icon icon-ip138" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5"></circle>
+          <path d="M3.7 12h16.6M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"></path>
+        </svg>
+      </div>
+      <div class="site-main">
+        <p class="site-name">IP138</p>
+        <p class="site-desc">ip138.com · IP 查询</p>
+      </div>
+      <svg class="site-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+  </nav>
+
+  <footer class="footer">
+    <span>自用导航 · 点开即达</span>
+    <span>4 / 4</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  var themePath = document.getElementById('themePath');
+  var input = document.getElementById('query');
+  var btn = document.getElementById('searchBtn');
+  var moon = 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z';
+  var sun = 'M12 4V2M12 22v-2M4.9 4.9l-1.4-1.4M20.5 20.5l-1.4-1.4M2 12h2M20 12h2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
+
+  function paint(theme) {
+    root.setAttribute('data-theme', theme);
+    themePath.setAttribute('d', theme === 'dark' ? sun : moon);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1117' : '#f5f7fb');
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('mobile-nav-theme'); } catch (e) {}
+  paint(saved === 'dark' ? 'dark' : 'light');
+
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    paint(next);
+    try { localStorage.setItem('mobile-nav-theme', next); } catch (e) {}
+  });
+
+  function doSearch() {
+    var q = input.value.replace(/^\s+|\s+$/g, '');
+    if (!q) { input.focus(); return; }
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  }
+  btn.addEventListener('click', doSearch);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  var cards = document.querySelectorAll('.site');
+  var count = document.getElementById('siteCount');
+  if (count) count.textContent = String(cards.length).length < 2 ? '0' + cards.length + ' LINKS' : cards.length + ' LINKS';
+})();
+</script>
+</body>
+</html>
